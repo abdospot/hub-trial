@@ -371,7 +371,7 @@ b,strong{font-weight:700}
 
 /* ---------- جدول أدوية الفرد ---------- */
 .fam-table{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
-.ft-head,.ft-row{display:grid;grid-template-columns:minmax(0,1fr) 52px 48px 44px 60px;gap:5px;align-items:center;padding:9px 9px}
+.ft-head,.ft-row{display:grid;grid-template-columns:minmax(0,1fr) 66px 44px 54px;gap:4px;align-items:center;padding:8px 9px}
 .ft-head{background:var(--paper-2);border-bottom:1px solid var(--line);
   font-size:10.5px;color:var(--mut);font-weight:600;letter-spacing:.1px}
 .ft-row{border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
@@ -383,14 +383,28 @@ b,strong{font-weight:700}
 .ft-row.on .ft-name b{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--teal) 60%,transparent);text-decoration-thickness:1.5px}
 .ft-edit{flex:0 0 auto;width:18px;height:18px;border:0;background:transparent;color:var(--mut);display:grid;place-items:center;padding:0}
 .ft-edit svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.ft-form,.ft-conc,.ft-qty{font-size:10.5px;color:var(--ink-2);font-family:var(--fl);line-height:1.35;overflow-wrap:break-word;word-break:normal}
-.ft-form{font-size:10px;color:var(--mut)}
+.ft-conc,.ft-qty{font-size:10.5px;color:var(--ink-2);font-family:var(--fl);line-height:1.35;overflow-wrap:break-word;word-break:normal}
 .ft-buy{display:flex;align-items:center;justify-content:flex-end;gap:4px}
 .ft-del{width:20px;height:20px;border:0;background:transparent;color:#A9503E;display:grid;place-items:center;padding:0;font-size:10.5px;font-family:var(--f)}
 .ft-del svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ft-del.armed{width:auto;min-width:40px;height:22px;padding:0 5px;border-radius:7px;background:#A9503E;color:#fff}
 .fam-table .drug-tick{width:22px;height:22px;border-radius:6px;font-size:12px}
 .fam-table .drug-form{margin:8px 10px}
+
+/* ---------- كارت الفرد في الصفحة الواحدة ---------- */
+.fam-block{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 12px 12px;
+  box-shadow:var(--shadow);margin-bottom:12px}
+.fam-block-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.fam-block-head .tile{width:38px;height:38px;border-radius:12px;font-size:16px}
+.fam-block-head .tile svg{width:19px;height:19px}
+.fam-block-head .fm-txt{flex:1;min-width:0}
+.add-btn{padding:6px 10px;font-size:11.5px;border-radius:10px}
+.add-btn svg{width:13px;height:13px}
+.fam-prog.sm{height:5px;margin:0 0 10px}
+.fam-block .fam-table{border-radius:12px;box-shadow:none}
+.fam-block .fam-table .ft-head{background:var(--paper-2)}
+.ft-empty{padding:16px 12px;text-align:center;font-size:12px;color:var(--mut)}
+.linkish{border:0;background:transparent;color:var(--gold);font-family:inherit;font-size:12px;font-weight:600;padding:0;text-decoration:underline;text-underline-offset:3px}
 
 </style>
 </head>
@@ -431,6 +445,7 @@ b,strong{font-weight:700}
 
 <div id="toast" class="toast" hidden></div>
 
+<script>window.HUB_FAMILY_VIEW={single:false,table:true};</script>
 <script>
 /* ملف مبني آليًا — عدّل items.json وشغّل build.py */
 
@@ -584,10 +599,17 @@ const ITEMS = [
   "use strict";
 
   const KEY = "hub-family-v1";
-  const FORMS = ["Capsules","Tablets","Ampoules","Drops","Syrup","Suspension","Sachets","Vials","Cream","Ointment","Inhaler","Spray","Suppositories","Patch","Other"];
   const AR_MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 
-  const state = { q: "", chip: "all", month: null, adding: false, editing: null, flash: null, confirmDel: null };
+  const FAM_PRESETS = {
+    split: { single: false, table: true },
+    cards: { single: false, table: false },
+    one: { single: true, table: true },
+    "one-cards": { single: true, table: false }
+  };
+  const famParam = new URLSearchParams(location.search).get("fam");
+  const VIEW = Object.assign({ single: true, table: true }, window.HUB_FAMILY_VIEW || {}, FAM_PRESETS[famParam] || {});
+  const state = { q: "", chip: "all", month: null, addMember: null, editing: null, flash: null, confirmDel: null };
   let depth = 0;
 
   const esc = (s) => (s == null ? "" : String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])));
@@ -655,6 +677,7 @@ const ITEMS = [
     toast._t = setTimeout(() => (t.hidden = true), 1900);
   }
 
+
   /* ---------- home card ---------- */
   function card(sec) {
     const d = load();
@@ -671,22 +694,116 @@ const ITEMS = [
     </a>`;
   }
 
-  /* ---------- section page ---------- */
+  /* ---------- forms ---------- */
+  function drugForm(attrs, v) {
+    return `<form class="drug-form" ${attrs}>
+      <label>الاسم<input name="name" required autocomplete="off" value="${esc(v.name || "")}" placeholder="اسم الدواء"></label>
+      <div class="df-2">
+        <label>التركيز<input name="conc" autocomplete="off" value="${esc(v.conc || "")}" placeholder="5/10"></label>
+        <label>الكمية<input name="qty" autocomplete="off" value="${esc(v.qty || "")}" placeholder="علبة"></label>
+      </div>
+      <div class="df-actions">
+        <button class="btn" type="submit">حفظ</button>
+        <button class="btn ghost" type="button" data-fam="cancel">إلغاء</button>
+      </div>
+    </form>`;
+  }
+
+  /* ---------- table row ---------- */
+  function drugRow(d, x) {
+    const on = bought(d, state.month, x.id);
+    if (state.editing === x.id) return drugForm(`data-fam="save-edit" data-id="${esc(x.id)}"`, x);
+    return `<div class="ft-row${on ? " on" : ""}${state.flash === x.id ? " flash" : ""}" data-drug="${esc(x.id)}">
+      <span class="ft-name"><b>${esc(x.name)}</b>
+        <button class="ft-edit" type="button" data-fam="edit" data-id="${esc(x.id)}" aria-label="تعديل">${ICON.pencil}</button>
+      </span>
+      <span class="ft-conc">${esc(x.conc) || "—"}</span>
+      <span class="ft-qty">${esc(x.qty) || "—"}</span>
+      <span class="ft-buy">
+        <button class="ft-del${state.confirmDel === x.id ? " armed" : ""}" type="button" data-fam="del" data-id="${esc(x.id)}" aria-label="حذف">${state.confirmDel === x.id ? "تأكيد" : ICON.trash}</button>
+        <button class="drug-tick" type="button" data-fam="tick" data-id="${esc(x.id)}" aria-pressed="${on}" aria-label="تم الشراء">✓</button>
+      </span>
+    </div>`;
+  }
+
+  function rowCard(d, x) {
+    const on = bought(d, state.month, x.id);
+    if (state.editing === x.id) return drugForm(`data-fam="save-edit" data-id="${esc(x.id)}"`, x);
+    const bits = [x.conc, x.qty].filter(Boolean).map(esc).join(" · ");
+    return `<div class="drug-row${on ? " on" : ""}${state.flash === x.id ? " flash" : ""}" data-drug="${esc(x.id)}">
+      <button class="drug-tick" type="button" data-fam="tick" data-id="${esc(x.id)}" aria-pressed="${on}" aria-label="تم الشراء">✓</button>
+      <div class="dr-txt"><b>${esc(x.name)}</b><span>${bits || "—"}</span></div>
+      <div class="dr-actions">
+        <button class="icon-sm" type="button" data-fam="edit" data-id="${esc(x.id)}" aria-label="تعديل">${ICON.pencil}</button>
+        <button class="icon-sm danger${state.confirmDel === x.id ? " armed" : ""}" type="button" data-fam="del" data-id="${esc(x.id)}" aria-label="حذف">${state.confirmDel === x.id ? "تأكيد" : ICON.trash}</button>
+      </div>
+    </div>`;
+  }
+
+  function memberBlock(d, m) {
+    const s = mStats(d, state.month, m);
+    const head = `<div class="ft-head"><span>اسم الدواء</span><span>التركيز</span><span>الكمية</span><span>الشراء</span></div>`;
+    const body = m.drugs.length
+      ? m.drugs.map((x) => (VIEW.table ? drugRow(d, x) : rowCard(d, x))).join("")
+      : `<div class="ft-empty">مفيش أدوية لسه · <button class="linkish" type="button" data-fam="add" data-member="${esc(m.id)}">زوّد أول دواء</button></div>`;
+    const form = state.addMember === m.id ? drugForm(`data-fam="save-new" data-member="${esc(m.id)}"`, {}) : "";
+    return `<section class="fam-block" id="m-${esc(m.id)}">
+      <div class="fam-block-head">
+        <span class="tile t-${esc(m.tone || "ink")}">${ICON_OF[m.icon] || ICON.pill}</span>
+        <span class="fm-txt">
+          <span class="fm-top"><b>${esc(m.ar)}</b><i class="sec-n">${s.bought} / ${s.total}</i></span>
+          ${m.en ? `<span class="latin" dir="ltr">${esc(m.en)}</span>` : ""}
+        </span>
+        <button class="btn ghost add-btn" type="button" data-fam="add" data-member="${esc(m.id)}">${ICON.plus} إضافة دواء</button>
+      </div>
+      <div class="fam-prog sm"><span style="width:${s.pct}%"></span></div>
+      ${form}
+      <div class="fam-table">${head}${body}</div>
+    </section>`;
+  }
+
+
   function memberCard(d, m) {
     const s = mStats(d, state.month, m);
     return `<a class="fam-member" href="#/family/${esc(m.id)}" data-fam="open" data-member="${esc(m.id)}">
       <span class="tile t-${esc(m.tone || "ink")}">${ICON_OF[m.icon] || ICON.pill}</span>
       <span class="fm-txt">
         <span class="fm-top"><b>${esc(m.ar)}</b><i class="sec-n">${s.bought} / ${s.total}</i></span>
-        ${m.en ? `<span class="latin">${esc(m.en)}</span>` : ""}
+        ${m.en ? `<span class="latin" dir="ltr">${esc(m.en)}</span>` : ""}
         <span class="fm-bar sm"><span style="width:${s.pct}%"></span></span>
       </span>
       <span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span>
     </a>`;
   }
 
+  function memberPage(sec, id) {
+    const d = data();
+    const m = d.members.find((x) => x.id === id);
+    if (!m) return sectionPage(sec);
+    const s = mStats(d, state.month, m);
+    const head = `<div class="ft-head"><span>اسم الدواء</span><span>التركيز</span><span>الكمية</span><span>الشراء</span></div>`;
+    const body = m.drugs.length
+      ? (VIEW.table ? head + m.drugs.map((x) => drugRow(d, x)).join("") : m.drugs.map((x) => rowCard(d, x)).join(""))
+      : `<div class="ft-empty">مفيش أدوية لسه · <button class="linkish" type="button" data-fam="add" data-member="${esc(m.id)}">زوّد أول دواء</button></div>`;
+    const form = state.addMember === m.id ? drugForm(`data-fam="save-new" data-member="${esc(m.id)}"`, {}) : "";
+    return `<div class="page-head">
+        <a class="back" href="#/family" data-fam="back" aria-label="رجوع">
+          <svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>
+        </a>
+        <div class="ph-txt"><h2>${esc(m.ar)}</h2>${m.en ? `<span class="latin" dir="ltr">${esc(m.en)}</span>` : ""}<span>${s.bought} من ${s.total} · ${monthLabel(state.month)}</span></div>
+      </div>
+      <div class="fam-prog"><span style="width:${s.pct}%"></span></div>
+      <div class="fam-actions">
+        <button class="btn" type="button" data-fam="add" data-member="${esc(m.id)}">${ICON.plus} إضافة دواء</button>
+      </div>
+      ${form}
+      <div class="${VIEW.table ? "fam-table" : "fam-rows"}">${body}</div>
+      <p class="fam-note">قائمة للتنظيم فقط، مش بديل عن إرشادات الطبيب.</p>`;
+  }
+
+  /* ---------- section page ---------- */
   function drugLine(x) {
-    const bits = [x.conc, x.qty, x.form].filter(Boolean).map(esc).join(" · ");
+    const bits = [x.conc, x.qty].filter(Boolean).map(esc).join(" · ");
     return `<button class="drug-line" type="button" data-fam="jump" data-member="${esc(x.member.id)}" data-id="${esc(x.id)}">
       <span class="dl-main"><b>${esc(x.name)}</b><i>${bits || "—"}</i></span>
       <span class="dl-who">${esc(x.member.ar)}</span>
@@ -695,16 +812,15 @@ const ITEMS = [
 
   function listBlock(d) {
     const q = norm(state.q);
-    const s = stats(d, state.month);
     const active = q || state.chip !== "all";
-    if (!active) return d.members.map((m) => memberCard(d, m)).join("");
+    if (!active) return VIEW.single
+      ? d.members.map((m) => memberBlock(d, m)).join("")
+      : d.members.map((m) => memberCard(d, m)).join("");
 
     let list = allDrugs(d);
     if (state.chip === "left") list = list.filter((x) => !bought(d, state.month, x.id));
     if (state.chip === "done") list = list.filter((x) => bought(d, state.month, x.id));
-    if (q) {
-      list = list.filter((x) => norm([x.name, x.conc, x.qty, x.form, x.member.ar, x.member.en].join(" ")).includes(q));
-    }
+    if (q) list = list.filter((x) => norm([x.name, x.conc, x.qty, x.member.ar, x.member.en].join(" ")).includes(q));
     if (!list.length) {
       return `<div class="empty"><div class="empty-ico">⌕</div><b>مفيش دواء بالاسم ده</b><span>جرّب كلمة تانية، أو رجّع التصفية على الكل.</span></div>`;
     }
@@ -773,77 +889,19 @@ const ITEMS = [
       </div>`;
   }
 
-  /* ---------- member page ---------- */
-  function drugForm(attrs, v) {
-    const opt = (x) => `<option value="${x}"${v.form === x ? " selected" : ""}>${x}</option>`;
-    return `<form class="drug-form" ${attrs}>
-      <label>الاسم<input name="name" required autocomplete="off" value="${esc(v.name || "")}" placeholder="اسم الدواء"></label>
-      <div class="df-2">
-        <label>التركيز<input name="conc" autocomplete="off" value="${esc(v.conc || "")}" placeholder="5/10"></label>
-        <label>الكمية<input name="qty" autocomplete="off" value="${esc(v.qty || "")}" placeholder="علبة"></label>
-      </div>
-      <label>الشكل<select name="form"><option value="">—</option>${FORMS.map(opt).join("")}</select></label>
-      <div class="df-actions">
-        <button class="btn" type="submit">حفظ</button>
-        <button class="btn ghost" type="button" data-fam="cancel">إلغاء</button>
-      </div>
-    </form>`;
-  }
-
-  function drugRow(d, x) {
-    const on = bought(d, state.month, x.id);
-    if (state.editing === x.id) return drugForm(`data-fam="save-edit" data-id="${esc(x.id)}"`, x);
-    return `<div class="ft-row${on ? " on" : ""}${state.flash === x.id ? " flash" : ""}" data-drug="${esc(x.id)}">
-      <span class="ft-name"><b>${esc(x.name)}</b>
-        <button class="ft-edit" type="button" data-fam="edit" data-id="${esc(x.id)}" aria-label="تعديل">${ICON.pencil}</button>
-      </span>
-      <span class="ft-form">${esc(x.form) || "—"}</span>
-      <span class="ft-conc">${esc(x.conc) || "—"}</span>
-      <span class="ft-qty">${esc(x.qty) || "—"}</span>
-      <span class="ft-buy">
-        <button class="ft-del${state.confirmDel === x.id ? " armed" : ""}" type="button" data-fam="del" data-id="${esc(x.id)}" aria-label="حذف">${state.confirmDel === x.id ? "تأكيد" : ICON.trash}</button>
-        <button class="drug-tick" type="button" data-fam="tick" data-id="${esc(x.id)}" aria-pressed="${on}" aria-label="تم الشراء">✓</button>
-      </span>
-    </div>`;
-  }
-
-  function memberPage(sec, id) {
-    const d = data();
-    const m = d.members.find((x) => x.id === id);
-    if (!m) return sectionPage(sec);
-    const s = mStats(d, state.month, m);
-    const rows = m.drugs.length
-      ? `<div class="ft-head"><span>اسم الدواء</span><span>الشكل</span><span>التركيز</span><span>الكمية</span><span>الشراء</span></div>` + m.drugs.map((x) => drugRow(d, x)).join("")
-      : `<div class="empty small"><div class="empty-ico">${ICON.pill}</div><b>مفيش أدوية لسه</b><span>زوّد أول دواء بالزرار اللي فوق.</span></div>`;
-    return `<div class="page-head">
-        <a class="back" href="#/family" data-fam="back" aria-label="رجوع">
-          <svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>
-        </a>
-        <div class="ph-txt"><h2>${esc(m.ar)}</h2>${m.en ? `<span class="latin" dir="ltr">${esc(m.en)}</span>` : ""}<span>${s.bought} من ${s.total} · ${monthLabel(state.month)}</span></div>
-      </div>
-      <div class="fam-prog"><span style="width:${s.pct}%"></span></div>
-      <div class="fam-actions">
-        <button class="btn" type="button" data-fam="add">${ICON.plus} إضافة دواء</button>
-      </div>
-      ${state.adding ? drugForm('data-fam="save-new"', {}) : ""}
-      <div class="fam-table">${rows}</div>
-      <p class="fam-note">قائمة للتنظيم فقط، مش بديل عن إرشادات الطبيب.</p>`;
-  }
-
   /* ---------- render entry ---------- */
   function render(sec, id) {
     const d = data();
     state.month = state.month || d.month;
-    if (id) return memberPage(sec, id);
+    if (!VIEW.single && id) return memberPage(sec, id);
     return sectionPage(sec);
   }
 
   function repaint(keepScroll) {
     const y = window.scrollY;
-    const view = document.getElementById("view");
     const sec = { id: "family", title: "علاج العيلة", note: "قائمة الأدوية الشهرية" };
     const parts = (location.hash || "").replace(/^#\/?/, "").split("/").filter(Boolean);
-    view.innerHTML = render(sec, parts[1] || null);
+    document.getElementById("view").innerHTML = render(sec, VIEW.single ? null : (parts[1] || null));
     if (keepScroll) window.scrollTo({ top: y });
   }
   function repaintList() {
@@ -857,8 +915,7 @@ const ITEMS = [
   /* ---------- actions ---------- */
   function monthShift(n) {
     const [y, m] = state.month.split("-").map(Number);
-    const dt = new Date(y, m - 1 + n, 1);
-    state.month = monthKey(dt);
+    state.month = monthKey(new Date(y, m - 1 + n, 1));
     const d = load();
     if (d) { d.month = state.month; save(d); }
     repaint(true);
@@ -866,9 +923,8 @@ const ITEMS = [
 
   function tick(id) {
     const d = data();
-    const m = state.month;
-    d.ticks[m] = d.ticks[m] || {};
-    if (d.ticks[m][id]) delete d.ticks[m][id]; else d.ticks[m][id] = 1;
+    d.ticks[state.month] = d.ticks[state.month] || {};
+    if (d.ticks[state.month][id]) delete d.ticks[state.month][id]; else d.ticks[state.month][id] = 1;
     save(d);
     repaint(true);
   }
@@ -880,10 +936,10 @@ const ITEMS = [
     const fd = new FormData(form);
     const name = (fd.get("name") || "").toString().trim();
     if (!name) { toast("اكتب اسم الدواء"); return; }
-    m.drugs.push({ id: uid(), name, conc: (fd.get("conc") || "").toString().trim(), qty: (fd.get("qty") || "").toString().trim(), form: (fd.get("form") || "").toString() });
+    m.drugs.push({ id: uid(), name, conc: (fd.get("conc") || "").toString().trim(), qty: (fd.get("qty") || "").toString().trim() });
     m.drugs.sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
     save(d);
-    state.adding = false;
+    state.addMember = null;
     repaint(true);
     toast("اتضاف");
   }
@@ -899,7 +955,7 @@ const ITEMS = [
       x.name = name;
       x.conc = (fd.get("conc") || "").toString().trim();
       x.qty = (fd.get("qty") || "").toString().trim();
-      x.form = (fd.get("form") || "").toString();
+      if ("form" in x) delete x.form;
       m.drugs.sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
     }
     save(d);
@@ -922,10 +978,16 @@ const ITEMS = [
     toast("اتحذف");
   }
 
+  function cleanForExport(d) {
+    const out = JSON.parse(JSON.stringify(d));
+    (out.members || []).forEach((m) => (m.drugs || []).forEach((x) => { delete x.form; }));
+    return out;
+  }
+
   function exportFile() {
     const d = data();
     const iso = new Date().toISOString().slice(0, 10);
-    const blob = new Blob([JSON.stringify(d, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(cleanForExport(d), null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "family-backup-" + iso + ".json";
@@ -947,7 +1009,7 @@ const ITEMS = [
           en: m.en || m.english_name || "",
           icon: ICON_OF[m.icon] ? m.icon : (m.icon === "HeartPulse" ? "heart-pulse" : m.icon === "Pill" ? "pill" : m.icon === "ClipboardList" ? "clipboard" : m.icon === "ShieldCheck" ? "shield" : "pill"),
           tone: ["ink", "gold", "teal", "clay"].includes(m.tone) ? m.tone : "ink",
-          drugs: (m.drugs || []).map((x) => ({ id: x.id || uid(), name: x.name || "", conc: x.conc || x.concentration || "", qty: x.qty || x.quantity || "", form: x.form || "" })).filter((x) => x.name)
+          drugs: (m.drugs || []).map((x) => ({ id: x.id || uid(), name: x.name || "", conc: x.conc || x.concentration || "", qty: x.qty || x.quantity || "" })).filter((x) => x.name)
         }));
         if (!d.ticks || typeof d.ticks !== "object") d.ticks = {};
         if (!d.month) d.month = monthKey();
@@ -960,19 +1022,19 @@ const ITEMS = [
     fr.readAsText(file);
   }
 
-  function goMember(memberId, drugId) {
-    state.flash = drugId || null;
-    state.adding = false; state.editing = null; state.q = ""; state.chip = "all";
-    depth++;
-    history.pushState({ fam: depth }, "", "#/family/" + memberId);
-    repaint(false);
-    if (drugId) {
+  function jumpTo(memberId, drugId) {
+    state.flash = drugId;
+    state.q = ""; state.chip = "all"; state.adding = null; state.addMember = null; state.editing = null;
+    repaint(true);
+    setTimeout(() => {
+      const el = document.querySelector('[data-drug="' + drugId + '"]');
+      if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
       setTimeout(() => {
-        const el = document.querySelector('[data-drug="' + drugId + '"]');
-        if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
-        setTimeout(() => { state.flash = null; const e2 = document.querySelector(".drug-row.flash"); if (e2) e2.classList.remove("flash"); }, 1600);
-      }, 120);
-    }
+        state.flash = null;
+        const e2 = document.querySelector(".ft-row.flash");
+        if (e2) e2.classList.remove("flash");
+      }, 1700);
+    }, 120);
   }
 
   /* ---------- events ---------- */
@@ -981,12 +1043,28 @@ const ITEMS = [
     if (!el) return;
     const act = el.getAttribute("data-fam");
     const id = el.getAttribute("data-id");
-    if (act === "open") { e.preventDefault(); goMember(el.getAttribute("data-member")); return; }
-    if (act === "jump") { e.preventDefault(); goMember(el.getAttribute("data-member"), id); return; }
+    if (act === "open") {
+      e.preventDefault();
+      state.addMember = null; state.editing = null; state.q = ""; state.chip = "all";
+      history.pushState(null, "", "#/family/" + el.getAttribute("data-member"));
+      repaint(false);
+      window.scrollTo({ top: 0 });
+      return;
+    }
     if (act === "back") {
       e.preventDefault();
-      if (depth > 0) { depth--; history.back(); }
-      else { history.replaceState(null, "", "#/family"); repaint(false); }
+      history.replaceState(null, "", "#/family");
+      repaint(false);
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    if (act === "jump") {
+      e.preventDefault();
+      if (VIEW.single) { jumpTo(el.getAttribute("data-member"), id); return; }
+      state.addMember = null; state.editing = null; state.flash = id;
+      history.pushState(null, "", "#/family/" + el.getAttribute("data-member"));
+      repaint(false);
+      setTimeout(() => { const r = document.querySelector('[data-drug="' + id + '"]'); if (r) r.scrollIntoView({ block: "center" }); }, 120);
       return;
     }
     if (act === "prev") { e.preventDefault(); monthShift(-1); return; }
@@ -994,14 +1072,24 @@ const ITEMS = [
     if (act === "chip") { e.preventDefault(); state.chip = el.getAttribute("data-chip"); repaint(true); return; }
     if (act === "clearq") { e.preventDefault(); state.q = ""; const q = document.getElementById("fq"); if (q) q.value = ""; repaint(true); return; }
     if (act === "tick") { e.preventDefault(); tick(id); return; }
-    if (act === "edit") { e.preventDefault(); state.editing = id; state.adding = false; repaint(true); return; }
+    if (act === "edit") { e.preventDefault(); state.editing = id; state.addMember = null; repaint(true); return; }
     if (act === "del") {
       e.preventDefault();
       if (state.confirmDel !== id) { state.confirmDel = id; repaint(true); return; }
       state.confirmDel = null; delDrug(id); return;
     }
-    if (act === "add") { e.preventDefault(); state.adding = true; state.editing = null; repaint(true); const f = document.querySelector(".drug-form input"); if (f) f.focus(); return; }
-    if (act === "cancel") { e.preventDefault(); state.adding = false; state.editing = null; repaint(true); return; }
+    if (act === "add") {
+      e.preventDefault();
+      state.addMember = el.getAttribute("data-member");
+      state.editing = null;
+      repaint(true);
+      setTimeout(() => {
+        const f = document.querySelector('.fam-block#m-' + state.addMember + ' .drug-form input');
+        if (f) { f.focus(); f.scrollIntoView({ block: "center", behavior: "smooth" }); }
+      }, 80);
+      return;
+    }
+    if (act === "cancel") { e.preventDefault(); state.addMember = null; state.editing = null; repaint(true); return; }
     if (act === "export") { e.preventDefault(); exportFile(); return; }
     if (act === "import") {
       e.preventDefault();
@@ -1015,11 +1103,7 @@ const ITEMS = [
     const f = e.target.closest("[data-fam]");
     if (!f) return;
     const act = f.getAttribute("data-fam");
-    if (act === "save-new") {
-      e.preventDefault();
-      const parts = (location.hash || "").replace(/^#\/?/, "").split("/").filter(Boolean);
-      addDrug(f, parts[1]);
-    }
+    if (act === "save-new") { e.preventDefault(); addDrug(f, f.getAttribute("data-member")); }
     if (act === "save-edit") { e.preventDefault(); editDrug(f, f.getAttribute("data-id")); }
   });
 
@@ -1030,7 +1114,7 @@ const ITEMS = [
     if (e.target && e.target.id === "fimp") { importFile(e.target.files && e.target.files[0]); e.target.value = ""; }
   });
 
-  addEventListener("popstate", () => { depth = Math.max(0, depth - 1); state.adding = false; state.editing = false; state.flash = null; });
+  addEventListener("popstate", () => { state.addMember = null; state.editing = null; state.flash = null; });
 
   window.HubFamily = { card, render, repaint };
 })();

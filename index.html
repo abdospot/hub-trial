@@ -420,13 +420,17 @@ b,strong{font-weight:700}
   color:var(--ink-2);display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex:0 0 auto}
 .mem-edit svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mem-edit:hover{border-color:color-mix(in srgb,var(--gold) 45%,var(--line));color:var(--ink)}
-.fam-block-head.editing{align-items:flex-start}
-.mem-form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;flex:1;min-width:0}
-.mem-form label{display:flex;flex-direction:column;gap:4px;font-size:10.5px;color:var(--mut);flex:1 1 110px;min-width:0}
+.fam-block-head.editing{display:block}
+.mem-form{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;width:100%}
+.mf-title{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.mf-title b{font-size:13.5px;color:var(--ink)}
+.mf-title .tile{width:28px;height:28px;border-radius:9px;font-size:13px}
+.mf-title .tile svg{width:15px;height:15px}
+.mem-form label{display:flex;flex-direction:column;gap:4px;font-size:10.5px;color:var(--mut);min-width:0}
 .mem-form input{font-family:inherit;font-size:13.5px;color:var(--ink);background:var(--paper-2);
   border:1px solid var(--line);border-radius:10px;padding:8px 10px;outline:0;width:100%}
 .mem-form input:focus{border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
-.mf-actions{display:flex;gap:6px;padding-bottom:1px}
+.mf-actions{display:flex;gap:6px;grid-column:1/-1;justify-content:flex-end;margin-top:2px}
 .mf-actions .btn{padding:8px 14px;font-size:12.5px}
 
 </style>
@@ -879,8 +883,8 @@ const ITEMS = [
     const editingThis = state.editMember === m.id;
     const headRow = editingThis
       ? `<div class="fam-block-head editing">
-          <span class="tile t-${esc(m.tone || "ink")}">${ICON_OF[m.icon] || ICON.pill}</span>
           <form class="mem-form" data-fam="memsave" data-member="${esc(m.id)}">
+            <div class="mf-title"><span class="tile t-${esc(m.tone || "ink")}">${ICON_OF[m.icon] || ICON.pill}</span><b>تعديل الاسم</b></div>
             <label>الاسم<input name="ar" required autocomplete="off" value="${esc(m.ar)}" placeholder="اسم الفرد"></label>
             <label>بالإنجليزي<input name="en" autocomplete="off" dir="ltr" value="${esc(m.en || "")}" placeholder="English"></label>
             <div class="mf-actions">
@@ -1237,7 +1241,7 @@ const ITEMS = [
     if (act === "clearq") { e.preventDefault(); state.q = ""; const q = document.getElementById("fq"); if (q) q.value = ""; repaint(true); return; }
     if (act === "tick") { e.preventDefault(); tick(id); return; }
     if (act === "edit") { e.preventDefault(); state.editing = id; state.addMember = null; repaint(true); return; }
-    if (act === "memedit") { e.preventDefault(); state.editMember = el.getAttribute("data-member"); state.editing = null; state.addMember = null; repaint(true); setTimeout(() => { const i = document.querySelector(".mem-form input[name=ar]"); if (i) { i.focus(); i.select(); } }, 60); return; }
+    if (act === "memedit") { e.preventDefault(); state.editMember = el.getAttribute("data-member"); state.editing = null; state.addMember = null; repaint(true); setTimeout(() => { const i = document.querySelector(".mem-form input[name=ar]"); if (i) i.focus(); }, 60); return; }
     if (act === "memcancel") { e.preventDefault(); state.editMember = null; repaint(true); return; }
     if (act === "del") {
       e.preventDefault();

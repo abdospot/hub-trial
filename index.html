@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F6F2EA">
-<title>عبدالله · كل اللي عملته</title>
+<title>Aref · كل اللي عملته</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23122A2E'/%3E%3Ctext x='32' y='44' font-size='34' font-family='serif' font-weight='700' fill='%23D8B465' text-anchor='middle'%3E%D8%B9%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -415,7 +415,7 @@ b,strong{font-weight:700}
     <div class="brand">
       <span class="mark" aria-hidden="true">ع</span>
       <span class="brand-txt">
-        <b>عبدالله</b>
+        <b>Aref</b>
         <i>كل اللي عملته، في مكان واحد</i>
       </span>
     </div>
@@ -651,6 +651,15 @@ const ITEMS = [
       if (!d || !Array.isArray(d.members)) return null;
       if (!d.ticks || typeof d.ticks !== "object") d.ticks = {};
       if (!d.month) d.month = monthKey();
+      if (!d.renamed) {
+        let ch = false;
+        d.members.forEach((m) => {
+          if (m.ar === "عبدالله") { m.ar = "Aref"; ch = true; }
+          if (m.en === "Abdullah") { m.en = "Aref"; ch = true; }
+        });
+        d.renamed = 1;
+        if (ch) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+      }
       return d;
     } catch (e) { return null; }
   }
@@ -1300,7 +1309,7 @@ const ITEMS = [
     const famSec = SECTIONS.find((s) => s.id === "family");
     if (sec === "family" && famSec && window.HubFamily) {
       main.innerHTML = HubFamily.render(famSec, id);
-      document.title = "علاج العيلة · عبدالله";
+      document.title = "علاج العيلة · Aref";
       window.scrollTo({ top: 0 });
       return;
     }
@@ -1311,7 +1320,7 @@ const ITEMS = [
     }
     const it = id ? ITEMS.find((x) => x.id === id) : null;
     if (it) openSheet(it, false); else closeSheet(false);
-    document.title = section ? `${section.title} · عبدالله` : "عبدالله · كل اللي عملته";
+    document.title = section ? `${section.title} · Aref` : "Aref · كل اللي عملته";
     if (!section) bindSearch();
     window.scrollTo({ top: 0 });
   }

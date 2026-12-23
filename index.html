@@ -433,6 +433,13 @@ b,strong{font-weight:700}
 .mf-actions{display:flex;gap:6px;grid-column:1/-1;justify-content:flex-end;margin-top:2px}
 .mf-actions .btn{padding:8px 14px;font-size:12.5px}
 
+/* ---------- زرار نسخ اللينك ---------- */
+.cf-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.copy-btn{font-size:11.5px;padding:8px 11px;gap:5px;white-space:nowrap}
+.copy-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.copy-btn:active{transform:scale(.97)}
+@media (max-width:360px){.copy-btn{font-size:11px;padding:7px 9px}}
+
 </style>
 </head>
 <body>
@@ -765,7 +772,7 @@ const ITEMS = [
       try { localStorage.setItem(KEY, body); } catch (e) {}
       state.sync = "saved";
       const now = allDrugs(merged).length;
-      if (now !== allDrugs(d).length) repaint(true);
+      if (now !== allDrugs(d).length && onFamilyRoute()) repaint(true);
     } catch (e) { state.sync = "error"; }
     paintSync();
   }
@@ -783,7 +790,7 @@ const ITEMS = [
         try { localStorage.setItem(KEY, JSON.stringify(remote)); } catch (e) {}
         if (!state.month) state.month = remote.month || state.month;
         state.sync = "saved";
-        repaint(true);
+        if (onFamilyRoute()) repaint(true);
       } else { state.sync = "saved"; }
     } catch (e) { state.sync = "error"; }
     paintSync();
@@ -1045,7 +1052,13 @@ const ITEMS = [
     return sectionPage(sec);
   }
 
+  function onFamilyRoute() {
+    const h = (location.hash || "").replace(/^#\/?/, "");
+    return h === "family" || h.indexOf("family/") === 0;
+  }
+
   function repaint(keepScroll) {
+    if (!onFamilyRoute()) return;
     const y = window.scrollY;
     const sec = { id: "family", title: "علاج العيلة", note: "قائمة الأدوية الشهرية" };
     const parts = (location.hash || "").replace(/^#\/?/, "").split("/").filter(Boolean);
@@ -1338,6 +1351,13 @@ const ITEMS = [
     return it.version ? `${stem}-${it.version}${ext}` : base;
   }
   const itemUrl = (it) => BASE.replace(/[^/]*$/, "") + "#/" + it.sec + "/" + it.id;
+  const attr = (v) => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  function directLink(it) {
+    if (it.kind === "SITE" && it.url) return it.url;
+    if (hasFile(it)) return BASE.replace(/[^/]*$/, "") + String(it.file).replace(/^\.?\//, "");
+    if (it.url) return it.url;
+    return itemUrl(it);
+  }
   const secUrl = (sec) => BASE.replace(/[^/]*$/, "") + "#/" + sec;
   const homeUrl = () => BASE.replace(/[^/]*$/, "");
 
@@ -1395,7 +1415,12 @@ const ITEMS = [
       <div class="meta">${metaChips(it)}</div>
       <div class="card-foot">
         <span class="kind">${KIND_LABEL[it.kind]}</span>
-        ${primary(it)}
+        <div class="cf-actions">
+          ${primary(it)}
+          <button class="btn ghost copy-btn" type="button" data-copy="${attr(directLink(it))}" aria-label="انسخ لينك ${attr(it.name)}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 6.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h.5"/></svg>
+            انسخ اللينك</button>
+        </div>
       </div>
     </article>`;
   }
@@ -1557,8 +1582,8 @@ const ITEMS = [
         <dt>الحجم</dt><dd>${fmtSize(it.size) || "—"}</dd>
       </dl>
       <div class="linkbox">
-        <code dir="ltr">${link}</code>
-        <button class="btn ghost" type="button" data-copy="${link}">
+        <code dir="ltr">${attr(directLink(it))}</code>
+        <button class="btn ghost" type="button" data-copy="${attr(directLink(it))}">
           <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 6.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h.5"/></svg>
           نسخ</button>
       </div>
@@ -1593,16 +1618,36 @@ const ITEMS = [
     toast._t = setTimeout(() => (t.hidden = true), 1800);
   }
 
+  function legacyCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    ta.remove();
+    return ok;
+  }
+
   async function copy(text) {
-    try { await navigator.clipboard.writeText(text); toast("اللينك اتنسخ"); }
-    catch (e) {
-      const ta = document.createElement("textarea");
-      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); toast("اللينك اتنسخ"); }
-      catch (e2) { toast("مقدرتش أنسخ، اللينك مكتوب فوق"); }
-      ta.remove();
+    let ok = false;
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        ok = await Promise.race([
+          navigator.clipboard.writeText(text).then(() => true, () => false),
+          new Promise((r) => setTimeout(() => r(false), 1200))
+        ]);
+      } catch (e) { ok = false; }
     }
+    if (!ok) ok = legacyCopy(text);
+    if (ok) { toast("اتنسخ"); return; }
+    window.prompt("انسخ اللينك:", text);
+    toast("مقدرتش أنسخ — اللينك ظاهر في المستطيل");
   }
 
   /* ---------------- theme ---------------- */

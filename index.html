@@ -406,6 +406,15 @@ b,strong{font-weight:700}
 .ft-empty{padding:16px 12px;text-align:center;font-size:12px;color:var(--mut)}
 .linkish{border:0;background:transparent;color:var(--gold);font-family:inherit;font-size:12px;font-weight:600;padding:0;text-decoration:underline;text-underline-offset:3px}
 
+/* shared store line */
+.fam-share{margin:2px 2px 12px;font-size:11.5px;color:var(--mut);display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;line-height:1.55;text-align:center}
+.fam-sync{font-size:10.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);background:var(--card);white-space:nowrap}
+.fam-sync.saving,.fam-sync.loading{color:var(--mut)}
+.fam-sync.saved{color:#1d6b53}
+.fam-sync.error{color:#a5432f;border-color:#a5432f55}
+[data-theme="dark"] .fam-sync.saved{color:#7fc9a9}
+[data-theme="dark"] .fam-sync.error{color:#e0917c}
+
 </style>
 </head>
 <body>
@@ -446,6 +455,7 @@ b,strong{font-weight:700}
 <div id="toast" class="toast" hidden></div>
 
 <script>window.HUB_FAMILY_VIEW={single:true,table:true};</script>
+<script>window.HUB_FAMILY_SYNC={"url":"https://family-meds-6814e-default-rtdb.europe-west1.firebasedatabase.app/family.json"};</script>
 <script>
 /* ملف مبني آليًا — عدّل items.json وشغّل build.py */
 
@@ -609,7 +619,9 @@ const ITEMS = [
   };
   const famParam = new URLSearchParams(location.search).get("fam");
   const VIEW = Object.assign({ single: true, table: true }, window.HUB_FAMILY_VIEW || {}, FAM_PRESETS[famParam] || {});
-  const state = { q: "", chip: "all", month: null, addMember: null, editing: null, flash: null, confirmDel: null };
+  const SYNC = window.HUB_FAMILY_SYNC || null;
+  const SYNC_ON = !!(SYNC && SYNC.url);
+  const state = { q: "", chip: "all", month: null, addMember: null, editing: null, flash: null, confirmDel: null, sync: SYNC_ON ? "loading" : "off" };
   let depth = 0;
 
   const esc = (s) => (s == null ? "" : String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])));
@@ -650,6 +662,9 @@ const ITEMS = [
       const d = JSON.parse(raw);
       if (!d || !Array.isArray(d.members)) return null;
       if (!d.ticks || typeof d.ticks !== "object") d.ticks = {};
+      if (!Array.isArray(d.members)) d.members = [];
+      d.members.forEach((m) => { if (!Array.isArray(m.drugs)) m.drugs = []; });
+      if (!Array.isArray(d.tomb)) d.tomb = [];
       if (!d.month) d.month = monthKey();
       if (!d.renamed) {
         let ch = false;
@@ -663,7 +678,91 @@ const ITEMS = [
       return d;
     } catch (e) { return null; }
   }
-  function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { toast("مقدرتش أحفظ على الجهاز"); } }
+  function save(d) {
+    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { toast("مقدرتش أحفظ على الجهاز"); }
+    if (SYNC_ON) pushSoon(d);
+  }
+
+  /* ---------- shared store ---------- */
+  const SYNC_LABEL = { loading: "بيحمّل…", saving: "بيتحفظ…", saved: "متزامن", error: "مش متصل — التعديل على الجهاز بس", empty: "مفيش قائمة على السيرفر" };
+  function syncLabel() { return SYNC_LABEL[state.sync] || ""; }
+  function paintSync() {
+    const el = document.getElementById("fsync");
+    if (el) { el.textContent = syncLabel(); el.className = "fam-sync " + state.sync; }
+  }
+  let pushTimer = null;
+  function pushSoon(d) {
+    state.sync = "saving";
+    paintSync();
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => push(d), 700);
+  }
+  function mergeDocs(remote, local) {
+    const out = JSON.parse(JSON.stringify(local));
+    const tomb = Array.from(new Set([].concat(remote.tomb || [], local.tomb || [])));
+    out.tomb = tomb;
+    const rm = new Map((remote.members || []).map((m) => [m.id, m]));
+    out.members = (local.members || []).map((m) => {
+      const r = rm.get(m.id);
+      if (!r) return m;
+      rm.delete(m.id);
+      const byId = new Map();
+      (r.drugs || []).forEach((x) => byId.set(x.id, x));
+      (m.drugs || []).forEach((x) => byId.set(x.id, x));
+      const drugs = Array.from(byId.values()).filter((x) => tomb.indexOf(x.id) < 0);
+      return Object.assign({}, r, m, { drugs });
+    });
+    rm.forEach((r) => {
+      const drugs = (r.drugs || []).filter((x) => tomb.indexOf(x.id) < 0);
+      out.members.push(Object.assign({}, r, { drugs }));
+    });
+    const ticks = {};
+    const months = Array.from(new Set(Object.keys(remote.ticks || {}).concat(Object.keys(local.ticks || {}))));
+    months.forEach((mo) => { ticks[mo] = Object.assign({}, (remote.ticks || {})[mo] || {}, (local.ticks || {})[mo] || {}); });
+    out.ticks = ticks;
+    return out;
+  }
+
+  async function push(d) {
+    try {
+      let merged = d;
+      try {
+        const g = await fetch(SYNC.url + (SYNC.url.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
+        if (g.ok) {
+          const remote = await g.json();
+          if (remote && Array.isArray(remote.members)) merged = mergeDocs(remote, d);
+        }
+      } catch (e) { /* offline: push our own copy */ }
+      merged.updated = Date.now();
+      const body = JSON.stringify(merged);
+      const r = await fetch(SYNC.url, { method: "PUT", headers: { "Content-Type": "application/json" }, body });
+      if (!r.ok) throw new Error("put " + r.status);
+      try { localStorage.setItem(KEY, body); } catch (e) {}
+      state.sync = "saved";
+      const now = allDrugs(merged).length;
+      if (now !== allDrugs(d).length) repaint(true);
+    } catch (e) { state.sync = "error"; }
+    paintSync();
+  }
+  async function pull(initial) {
+    if (!SYNC_ON) return;
+    try {
+      const r = await fetch(SYNC.url + (SYNC.url.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) throw new Error("get " + r.status);
+      const remote = await r.json();
+      if (!remote || !Array.isArray(remote.members) || !remote.members.length) { state.sync = "empty"; paintSync(); return; }
+      const local = load();
+      const adopt = !local || !local.members.length || (remote.updated || 0) > (local.updated || 0)
+        || (initial && state.sync !== "error" && (remote.updated || 0) >= (local.updated || 0));
+      if (adopt) {
+        try { localStorage.setItem(KEY, JSON.stringify(remote)); } catch (e) {}
+        if (!state.month) state.month = remote.month || state.month;
+        state.sync = "saved";
+        repaint(true);
+      } else { state.sync = "saved"; }
+    } catch (e) { state.sync = "error"; }
+    paintSync();
+  }
   function data() { const d = load() || blank(); if (!state.month) state.month = d.month || monthKey(); return d; }
 
   function bought(d, m, id) { return !!(d.ticks[m] && d.ticks[m][id]); }
@@ -864,6 +963,7 @@ const ITEMS = [
         <div class="fm-foot"><span>${s.pct}% خلصنا</span><span>${s.left} باقي</span></div>
       </section>
 
+      ${SYNC_ON ? `<p class="fam-share">أي حد معاه اللينك بيشوف القائمة والتعديلات. <span id="fsync" class="fam-sync ${state.sync}">${syncLabel()}</span></p>` : ""}
       <div class="searchbox">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
         <input id="fq" type="search" inputmode="search" autocomplete="off" placeholder="دوّر على دواء بالعربي أو بالإنجليزي…" aria-label="بحث في الأدوية" value="${esc(state.q)}">
@@ -974,6 +1074,7 @@ const ITEMS = [
   }
 
   function delDrug(id) {
+    { const dd = load(); if (dd) { dd.tomb = dd.tomb || []; if (dd.tomb.indexOf(id) < 0) dd.tomb.push(id); try { localStorage.setItem(KEY, JSON.stringify(dd)); } catch (e) {} } }
     const d = data();
     for (const m of d.members) {
       const i = m.drugs.findIndex((x) => x.id === id);
@@ -1124,6 +1225,12 @@ const ITEMS = [
   });
 
   addEventListener("popstate", () => { state.addMember = null; state.editing = null; state.flash = null; });
+
+  if (SYNC_ON) {
+    setTimeout(() => pull(true), 60);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) pull(); });
+    setInterval(() => { if (!document.hidden) pull(); }, 45000);
+  }
 
   window.HubFamily = { card, render, repaint };
 })();

@@ -415,6 +415,20 @@ b,strong{font-weight:700}
 [data-theme="dark"] .fam-sync.saved{color:#7fc9a9}
 [data-theme="dark"] .fam-sync.error{color:#e0917c}
 
+/* ---------- تعديل اسم الفرد ---------- */
+.mem-edit{width:23px;height:23px;border-radius:8px;border:1px solid var(--line);background:var(--paper-2);
+  color:var(--ink-2);display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex:0 0 auto}
+.mem-edit svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mem-edit:hover{border-color:color-mix(in srgb,var(--gold) 45%,var(--line));color:var(--ink)}
+.fam-block-head.editing{align-items:flex-start}
+.mem-form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;flex:1;min-width:0}
+.mem-form label{display:flex;flex-direction:column;gap:4px;font-size:10.5px;color:var(--mut);flex:1 1 110px;min-width:0}
+.mem-form input{font-family:inherit;font-size:13.5px;color:var(--ink);background:var(--paper-2);
+  border:1px solid var(--line);border-radius:10px;padding:8px 10px;outline:0;width:100%}
+.mem-form input:focus{border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
+.mf-actions{display:flex;gap:6px;padding-bottom:1px}
+.mf-actions .btn{padding:8px 14px;font-size:12.5px}
+
 </style>
 </head>
 <body>
@@ -621,7 +635,7 @@ const ITEMS = [
   const VIEW = Object.assign({ single: true, table: true }, window.HUB_FAMILY_VIEW || {}, FAM_PRESETS[famParam] || {});
   const SYNC = window.HUB_FAMILY_SYNC || null;
   const SYNC_ON = !!(SYNC && SYNC.url);
-  const state = { q: "", chip: "all", month: null, addMember: null, editing: null, flash: null, confirmDel: null, sync: SYNC_ON ? "loading" : "off" };
+  const state = { q: "", chip: "all", month: null, addMember: null, editing: null, flash: null, confirmDel: null, editMember: null, sync: SYNC_ON ? "loading" : "off" };
   let depth = 0;
 
   const esc = (s) => (s == null ? "" : String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])));
@@ -862,15 +876,29 @@ const ITEMS = [
       ? m.drugs.map((x) => (VIEW.table ? drugRow(d, x) : rowCard(d, x))).join("")
       : `<div class="ft-empty">مفيش أدوية لسه · <button class="linkish" type="button" data-fam="add" data-member="${esc(m.id)}">زوّد أول دواء</button></div>`;
     const form = state.addMember === m.id ? drugForm(`data-fam="save-new" data-member="${esc(m.id)}"`, {}) : "";
+    const editingThis = state.editMember === m.id;
+    const headRow = editingThis
+      ? `<div class="fam-block-head editing">
+          <span class="tile t-${esc(m.tone || "ink")}">${ICON_OF[m.icon] || ICON.pill}</span>
+          <form class="mem-form" data-fam="memsave" data-member="${esc(m.id)}">
+            <label>الاسم<input name="ar" required autocomplete="off" value="${esc(m.ar)}" placeholder="اسم الفرد"></label>
+            <label>بالإنجليزي<input name="en" autocomplete="off" dir="ltr" value="${esc(m.en || "")}" placeholder="English"></label>
+            <div class="mf-actions">
+              <button class="btn" type="submit">حفظ</button>
+              <button class="btn ghost" type="button" data-fam="memcancel" data-member="${esc(m.id)}">إلغاء</button>
+            </div>
+          </form>
+        </div>`
+      : `<div class="fam-block-head">
+          <span class="tile t-${esc(m.tone || "ink")}">${ICON_OF[m.icon] || ICON.pill}</span>
+          <span class="fm-txt">
+            <span class="fm-top"><b>${esc(m.ar)}</b><button class="mem-edit" type="button" data-fam="memedit" data-member="${esc(m.id)}" aria-label="تعديل الاسم">${ICON.pencil}</button><i class="sec-n">${s.bought} / ${s.total}</i></span>
+            ${m.en ? `<span class="latin" dir="ltr">${esc(m.en)}</span>` : ""}
+          </span>
+          <button class="btn ghost add-btn" type="button" data-fam="add" data-member="${esc(m.id)}">${ICON.plus} إضافة دواء</button>
+        </div>`;
     return `<section class="fam-block" id="m-${esc(m.id)}">
-      <div class="fam-block-head">
-        <span class="tile t-${esc(m.tone || "ink")}">${ICON_OF[m.icon] || ICON.pill}</span>
-        <span class="fm-txt">
-          <span class="fm-top"><b>${esc(m.ar)}</b><i class="sec-n">${s.bought} / ${s.total}</i></span>
-          ${m.en ? `<span class="latin" dir="ltr">${esc(m.en)}</span>` : ""}
-        </span>
-        <button class="btn ghost add-btn" type="button" data-fam="add" data-member="${esc(m.id)}">${ICON.plus} إضافة دواء</button>
-      </div>
+      ${headRow}
       <div class="fam-prog sm"><span style="width:${s.pct}%"></span></div>
       ${form}
       <div class="fam-table">${head}${body}</div>
@@ -1063,6 +1091,22 @@ const ITEMS = [
     toast("اتضاف");
   }
 
+  function saveMember(form, memberId) {
+    const d = data();
+    const m = d.members.find((x) => x.id === memberId);
+    if (!m) return;
+    const fd = new FormData(form);
+    const ar = (fd.get("ar") || "").toString().trim();
+    const en = (fd.get("en") || "").toString().trim();
+    if (!ar) { toast("اكتب الاسم"); const i = form.querySelector("input[name=ar]"); if (i) { i.value = m.ar; i.focus(); } return; }
+    m.ar = ar;
+    m.en = en;
+    save(d);
+    state.editMember = null;
+    repaint(true);
+    toast("اتحفظ");
+  }
+
   function editDrug(form, id) {
     const d = data();
     const fd = new FormData(form);
@@ -1193,6 +1237,8 @@ const ITEMS = [
     if (act === "clearq") { e.preventDefault(); state.q = ""; const q = document.getElementById("fq"); if (q) q.value = ""; repaint(true); return; }
     if (act === "tick") { e.preventDefault(); tick(id); return; }
     if (act === "edit") { e.preventDefault(); state.editing = id; state.addMember = null; repaint(true); return; }
+    if (act === "memedit") { e.preventDefault(); state.editMember = el.getAttribute("data-member"); state.editing = null; state.addMember = null; repaint(true); setTimeout(() => { const i = document.querySelector(".mem-form input[name=ar]"); if (i) { i.focus(); i.select(); } }, 60); return; }
+    if (act === "memcancel") { e.preventDefault(); state.editMember = null; repaint(true); return; }
     if (act === "del") {
       e.preventDefault();
       if (state.confirmDel !== id) { state.confirmDel = id; repaint(true); return; }
@@ -1225,6 +1271,7 @@ const ITEMS = [
     const act = f.getAttribute("data-fam");
     if (act === "save-new") { e.preventDefault(); addDrug(f, f.getAttribute("data-member")); }
     if (act === "save-edit") { e.preventDefault(); editDrug(f, f.getAttribute("data-id")); }
+    if (act === "memsave") { e.preventDefault(); saveMember(f, f.getAttribute("data-member")); }
   });
 
   document.addEventListener("input", (e) => {

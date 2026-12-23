@@ -367,6 +367,7 @@ b,strong{font-weight:700}
 @media (min-width:620px){
   .fam-member{margin-bottom:12px}
 }
+.icon-sm.armed{width:auto;min-width:44px;padding:0 8px;background:#A9503E;color:#fff;border-color:transparent;font-size:11px;font-family:var(--f)}
 
 </style>
 </head>
@@ -563,11 +564,13 @@ const ITEMS = [
   const FORMS = ["Capsules","Tablets","Ampoules","Drops","Syrup","Suspension","Sachets","Vials","Cream","Ointment","Inhaler","Spray","Suppositories","Patch","Other"];
   const AR_MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 
-  const state = { q: "", chip: "all", month: null, adding: false, editing: null, flash: null };
+  const state = { q: "", chip: "all", month: null, adding: false, editing: null, flash: null, confirmDel: null };
   let depth = 0;
 
   const esc = (s) => (s == null ? "" : String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])));
   const norm = (s) => (s || "").toString().toLowerCase()
+    .replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (c) => String(c.charCodeAt(0) - 0x06F0))
     .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
     .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
     .replace(/[^\w\u0621-\u064A0-9\s.+-]/g, " ")
@@ -773,7 +776,7 @@ const ITEMS = [
       <div class="dr-txt"><b>${esc(x.name)}</b><span>${bits || "—"}</span></div>
       <div class="dr-actions">
         <button class="icon-sm" type="button" data-fam="edit" data-id="${esc(x.id)}" aria-label="تعديل">${ICON.pencil}</button>
-        <button class="icon-sm danger" type="button" data-fam="del" data-id="${esc(x.id)}" aria-label="حذف">${ICON.trash}</button>
+        <button class="icon-sm danger${state.confirmDel === x.id ? " armed" : ""}" type="button" data-fam="del" data-id="${esc(x.id)}" aria-label="حذف">${state.confirmDel === x.id ? "تأكيد" : ICON.trash}</button>
       </div>
     </div>`;
   }
@@ -884,7 +887,6 @@ const ITEMS = [
     for (const m of d.members) {
       const i = m.drugs.findIndex((x) => x.id === id);
       if (i > -1) {
-        if (!confirm("تحذف الدواء ده؟")) return;
         m.drugs.splice(i, 1);
         Object.keys(d.ticks).forEach((k) => { if (d.ticks[k]) delete d.ticks[k][id]; });
       }
@@ -967,7 +969,11 @@ const ITEMS = [
     if (act === "clearq") { e.preventDefault(); state.q = ""; const q = document.getElementById("fq"); if (q) q.value = ""; repaint(true); return; }
     if (act === "tick") { e.preventDefault(); tick(id); return; }
     if (act === "edit") { e.preventDefault(); state.editing = id; state.adding = false; repaint(true); return; }
-    if (act === "del") { e.preventDefault(); delDrug(id); return; }
+    if (act === "del") {
+      e.preventDefault();
+      if (state.confirmDel !== id) { state.confirmDel = id; repaint(true); return; }
+      state.confirmDel = null; delDrug(id); return;
+    }
     if (act === "add") { e.preventDefault(); state.adding = true; state.editing = null; repaint(true); const f = document.querySelector(".drug-form input"); if (f) f.focus(); return; }
     if (act === "cancel") { e.preventDefault(); state.adding = false; state.editing = null; repaint(true); return; }
     if (act === "export") { e.preventDefault(); exportFile(); return; }

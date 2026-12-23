@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F6F2EA">
+<title>عبدالله · كل اللي عملته</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23122A2E'/%3E%3Ctext x='32' y='44' font-size='34' font-family='serif' font-weight='700' fill='%23D8B465' text-anchor='middle'%3E%D8%B9%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F6F2EA;
+  --paper-2:#EFE9DD;
+  --card:#FFFDF9;
+  --ink:#152A2E;
+  --ink-2:#3C4E51;
+  --mut:#7A8586;
+  --line:#E4DCCB;
+  --gold:#C08E33;
+  --gold-soft:#EBD9B4;
+  --teal:#1D6A67;
+  --teal-soft:#DCEAE8;
+  --shadow:0 1px 2px rgba(21,42,46,.05),0 8px 24px -12px rgba(21,42,46,.18);
+  --shadow-lg:0 2px 6px rgba(21,42,46,.06),0 28px 60px -24px rgba(21,42,46,.35);
+  --r:20px;
+  --f:"IBM Plex Sans Arabic","Segoe UI",system-ui,sans-serif;
+  --fl:"Inter","IBM Plex Sans Arabic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F1B1E; --paper-2:#0B1517; --card:#16262A; --ink:#F1EDE4; --ink-2:#C9D2D1;
+    --mut:#8B9A9B; --line:#26383C; --gold:#D8B465; --gold-soft:#3A3222; --teal:#6FC0B7;
+    --teal-soft:#17322F;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.7);
+    --shadow-lg:0 2px 8px rgba(0,0,0,.4),0 30px 60px -24px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F1B1E; --paper-2:#0B1517; --card:#16262A; --ink:#F1EDE4; --ink-2:#C9D2D1;
+  --mut:#8B9A9B; --line:#26383C; --gold:#D8B465; --gold-soft:#3A3222; --teal:#6FC0B7;
+  --teal-soft:#17322F;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.7);
+  --shadow-lg:0 2px 8px rgba(0,0,0,.4),0 30px 60px -24px rgba(0,0,0,.8);
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;font-family:var(--f);background:var(--paper);color:var(--ink);
+  line-height:1.65;font-size:16px;
+  background-image:
+    radial-gradient(900px 420px at 100% -8%, rgba(192,142,51,.10), transparent 70%),
+    radial-gradient(700px 360px at -10% 0%, rgba(29,106,103,.08), transparent 70%);
+  background-repeat:no-repeat;
+}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 18px}
+button{font-family:inherit;cursor:pointer}
+b,strong{font-weight:700}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:30;backdrop-filter:saturate(140%) blur(14px);
+  background:color-mix(in srgb, var(--paper) 86%, transparent);
+  border-bottom:1px solid color-mix(in srgb, var(--line) 70%, transparent)}
+.top-in{display:flex;align-items:center;justify-content:space-between;height:62px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.mark{
+  width:38px;height:38px;border-radius:12px;flex:0 0 auto;
+  background:linear-gradient(160deg,#1B3A3E,#0E2226);
+  color:#D8B465;font-weight:700;font-size:20px;display:grid;place-items:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 6px 14px -8px rgba(21,42,46,.9);
+}
+.brand-txt{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.brand-txt b{font-size:16px;letter-spacing:.2px}
+.brand-txt i{font-style:normal;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{
+  width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+  display:grid;place-items:center;color:var(--ink-2);box-shadow:var(--shadow);
+}
+.icon-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.icon-btn:active{transform:scale(.96)}
+
+/* ---------- hero ---------- */
+.hero{padding:34px 0 6px}
+.hero h1{
+  margin:0 0 12px;font-size:clamp(28px,7.4vw,46px);line-height:1.22;font-weight:700;letter-spacing:-.4px;
+}
+.hero h1 span{color:var(--gold)}
+.hero p{margin:0;max-width:52ch;color:var(--ink-2);font-size:15px}
+.counts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pill{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;
+  background:var(--card);border:1px solid var(--line);font-size:13px;color:var(--ink-2);
+  box-shadow:var(--shadow)
+}
+.pill b{color:var(--ink);font-size:13.5px}
+.pill .d{width:6px;height:6px;border-radius:50%;background:var(--gold)}
+
+/* ---------- search ---------- */
+.searchbox{
+  position:relative;margin:22px 0 8px;display:flex;align-items:center;gap:10px;
+  background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px;height:54px;
+  box-shadow:var(--shadow);transition:border-color .18s, box-shadow .18s;
+}
+.searchbox:focus-within{border-color:color-mix(in srgb,var(--gold) 55%,var(--line));
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 16%,transparent),var(--shadow)}
+.searchbox svg{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linecap:round}
+.searchbox input{
+  flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;
+  font-size:15.5px;color:var(--ink);height:100%;
+}
+.searchbox input::placeholder{color:var(--mut)}
+.clear{border:0;background:var(--paper-2);color:var(--ink-2);width:26px;height:26px;border-radius:50%;font-size:17px;line-height:1;display:grid;place-items:center}
+
+/* ---------- sections ---------- */
+.sec{margin-top:34px}
+.sec-head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.sec-head h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.2px}
+.sec-head .n{font-size:12.5px;color:var(--mut);font-family:var(--fl)}
+.sec-head .rule{flex:1;height:1px;background:var(--line)}
+
+.grid{display:grid;gap:12px;grid-template-columns:1fr}
+
+/* ---------- card ---------- */
+.card{
+  position:relative;display:flex;flex-direction:column;cursor:pointer;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;
+  box-shadow:var(--shadow);transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  color:inherit;overflow:hidden;
+}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gold) 60%,transparent),transparent);opacity:0;transition:opacity .18s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:color-mix(in srgb,var(--gold) 34%,var(--line))}
+.card:hover::before{opacity:1}
+.card:active{transform:translateY(0) scale(.997)}
+.card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.card-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.ct-txt{min-width:0;display:flex;flex-direction:column;gap:1px}
+.tile{
+  width:48px;height:48px;flex:0 0 auto;border-radius:14px;display:grid;place-items:center;
+  font-weight:700;font-size:21px;color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(150deg,#2A4C50,#12292D);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22), inset 0 -8px 18px rgba(0,0,0,.28), 0 8px 16px -10px rgba(21,42,46,.8);
+}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.16),transparent 45%)}
+.tile.t-gold{background:linear-gradient(150deg,#C79A43,#8A6420)}
+.tile.t-teal{background:linear-gradient(150deg,#2C8C84,#155B58)}
+.tile.t-clay{background:linear-gradient(150deg,#B4735A,#7C4536)}
+.tile.t-ink{background:linear-gradient(150deg,#3A4A55,#1B262C)}
+.tile svg{width:23px;height:23px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;position:relative;z-index:1}
+.tile .l{position:relative;z-index:1;line-height:1}
+.card-top h3{margin:0;font-size:16px;font-weight:700;letter-spacing:-.2px;line-height:1.35}
+.latin{font-family:var(--fl);font-size:11px;color:var(--mut);letter-spacing:.2px;line-height:1.4;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card p{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.6;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
+.chip{
+  font-size:11.5px;color:var(--ink-2);background:var(--paper-2);border-radius:8px;padding:3px 8px;
+  font-family:var(--fl);letter-spacing:.1px;white-space:nowrap
+}
+.chip.k{background:var(--gold-soft);color:color-mix(in srgb,var(--gold) 70%,var(--ink));font-weight:600}
+.chip.soon{background:transparent;border:1px dashed var(--line);color:var(--mut)}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:auto;padding-top:13px;padding-top:13px;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.kind{font-size:11.5px;color:var(--mut)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:0;border-radius:11px;padding:8px 15px;font-size:12.8px;font-weight:600;white-space:nowrap;
+  background:linear-gradient(160deg,#1F4044,#12292D);color:#F7F2E7;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 8px 18px -12px rgba(21,42,46,.9);
+  text-decoration:none;transition:transform .14s ease,filter .14s ease
+}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--ink-2);border:1px solid var(--line);box-shadow:none;font-weight:500}
+.btn.ghost:hover{background:var(--paper-2);filter:none}
+.btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn[aria-disabled="true"]{background:var(--paper-2);color:var(--mut);box-shadow:none;cursor:default}
+
+/* ---------- empty ---------- */
+.empty{text-align:center;padding:56px 18px 30px;color:var(--mut)}
+.empty-ico{font-size:34px;opacity:.5;line-height:1}
+.empty b{display:block;color:var(--ink);margin:10px 0 4px;font-size:16px}
+.empty span{font-size:13.5px}
+
+/* ---------- footer ---------- */
+.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;
+  margin:44px 0 34px;padding-top:20px;border-top:1px solid var(--line);
+  font-size:12px;color:var(--mut);text-align:center}
+.foot b{color:var(--ink-2)}
+.dot{opacity:.5}
+
+/* ---------- sheet ---------- */
+.sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet-back{position:absolute;inset:0;background:rgba(11,21,23,.5);backdrop-filter:blur(3px);animation:fade .2s ease}
+.sheet-card{
+  position:relative;width:100%;max-width:560px;background:var(--card);border-radius:24px 24px 0 0;
+  padding:22px 20px 26px;box-shadow:var(--shadow-lg);animation:up .26s cubic-bezier(.22,.9,.3,1);
+  max-height:88vh;overflow:auto
+}
+.sheet-x{position:absolute;top:12px;left:14px;border:0;background:var(--paper-2);color:var(--ink-2);
+  width:30px;height:30px;border-radius:50%;font-size:19px;line-height:1;display:grid;place-items:center}
+@keyframes up{from{transform:translateY(22px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet-head{display:flex;align-items:center;gap:13px;margin:2px 0 14px;padding-left:38px}
+.sheet .tile{width:54px;height:54px;font-size:23px}
+.sheet h3{margin:0;font-size:19px;line-height:1.3}
+.sheet .latin{font-size:11.5px}
+.sheet p{margin:0 0 16px;color:var(--ink-2);font-size:14.5px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;font-size:13.5px;
+  border-top:1px solid var(--line);padding-top:14px;margin-bottom:16px}
+.kv dt{color:var(--mut);font-size:12.5px}
+.kv dd{margin:0;color:var(--ink);font-family:var(--fl)}
+.sheet .row{display:flex;gap:9px;flex-wrap:wrap}
+.linkbox{display:flex;align-items:center;gap:8px;background:var(--paper-2);border:1px solid var(--line);
+  border-radius:12px;padding:10px 12px;margin-bottom:14px}
+.linkbox code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-family:var(--fl);font-size:12px;color:var(--ink-2);direction:ltr;text-align:left}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:80;
+  background:#12292D;color:#F7F2E7;padding:10px 18px;border-radius:999px;font-size:13px;
+  box-shadow:0 16px 40px -18px rgba(0,0,0,.8);animation:up .2s ease}
+
+/* ---------- tablet / desktop ---------- */
+@media (min-width:620px){
+  .wrap{padding:0 26px}
+  .grid{grid-template-columns:1fr 1fr;gap:14px}
+  .hero{padding:46px 0 8px}
+}
+@media (min-width:980px){
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .sec-apps .grid,.sec-sites .grid{grid-template-columns:1fr 1fr}
+  .sheet{align-items:center}
+  .sheet-card{border-radius:24px;padding:26px 26px 30px}
+  .sheet-x{left:auto;right:16px}
+}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">ع</span>
+      <span class="brand-txt">
+        <b>عبدالله</b>
+        <i>كل اللي عملته، في مكان واحد</i>
+      </span>
+    </div>
+    <button id="theme" class="icon-btn" type="button" aria-label="تبديل المظهر">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6l1.4 1.4m10 10 1.4 1.4m0-12.8-1.4 1.4m-10 10L5.6 18.4"/><circle cx="12" cy="12" r="4.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>كل حاجة عملتها،<br><span>في صفحة واحدة.</span></h1>
+    <p>التطبيقات والمواقع والملفات. كل واحد ليه لينك لوحده تبعته لأي حد، وأي تحديث بينزل مكان القديم على نفس اللينك.</p>
+    <div class="counts" id="counts"></div>
+  </section>
+
+  <div class="searchbox">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="دوّر على تطبيق أو موقع أو ملف…" aria-label="بحث">
+    <button id="clear" class="clear" type="button" aria-label="مسح" hidden>×</button>
+  </div>
+
+  <div id="sections"></div>
+
+  <div id="empty" class="empty" hidden>
+    <div class="empty-ico">⌕</div>
+    <b>مفيش حاجة بالاسم ده</b>
+    <span>جرّب كلمة تانية، أو امسح البحث وشوف الكل.</span>
+  </div>
+
+  <footer class="foot">
+    <span>آخر تحديث للصفحة: <b id="built">—</b></span>
+    <span class="dot">·</span>
+    <span>اللينكات دائمة، ومفيش حاجة بتتمسح.</span>
+  </footer>
+</main>
+
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-back" data-close></div>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <button class="sheet-x" type="button" data-close aria-label="قفل">×</button>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script>
+/* ملف مبني آليًا — عدّل items.json وشغّل build.py */
+
+const BUILT = "2026-12-23";
+
+const SITE_URL = "https://abdospot.github.io/hub/";
+
+const SECTIONS = [
+  {
+    "id": "apps",
+    "title": "تطبيقات",
+    "note": "بتنزل على الموبايل"
+  },
+  {
+    "id": "sites",
+    "title": "مواقع",
+    "note": "بتفتح من المتصفح"
+  },
+  {
+    "id": "files",
+    "title": "ملفات",
+    "note": "كتب ومذكرات PDF"
+  }
+];
+
+const ITEMS = [
+  {
+    "id": "abaati-med",
+    "sec": "apps",
+    "name": "عبعاطي Med",
+    "latin": "Abaati Med · Surgery & Endocrine",
+    "desc": "تراكر المذاكرة: متابعة الدروس، بنك الأسئلة، جدول المذاكرة، والعملي. التقدم بيتزامن على حسابك.",
+    "version": "8.6",
+    "updated": "2026-12-22",
+    "kind": "APK",
+    "letter": "ع",
+    "tone": "ink",
+    "file": "files/abaati-med.apk",
+    "url": "https://abdullah-tracker.web.app",
+    "ready": true,
+    "size": 25069037
+  },
+  {
+    "id": "academy",
+    "sec": "apps",
+    "name": "الأكاديمية",
+    "latin": "Academy",
+    "desc": "متابعة حصص الطلاب والباقات والتقارير الشهرية، مع تنبيه قبل الحصة ونسخة احتياطية يومية.",
+    "version": "4",
+    "updated": "2026-12-12",
+    "kind": "APK",
+    "letter": "أ",
+    "tone": "gold",
+    "file": "files/academy.apk",
+    "url": null,
+    "ready": true,
+    "size": 669430
+  },
+  {
+    "id": "flousy",
+    "sec": "apps",
+    "name": "فلوسي",
+    "latin": "Flousy",
+    "desc": "كل فلوسك في مكان واحد: حسابات، مصاريف، ميزانية لكل فئة، واللي ليك عند الناس. بيشتغل من غير نت.",
+    "version": "1.2",
+    "updated": "2026-12-23",
+    "kind": "APK",
+    "letter": "ف",
+    "tone": "gold",
+    "file": "files/flousy.apk",
+    "url": null,
+    "ready": true,
+    "size": 152420
+  },
+  {
+    "id": "teaching",
+    "sec": "sites",
+    "name": "Quran Heroes",
+    "latin": "موقع التدريس",
+    "desc": "قصار السور، نور البيان، الأذكار، والمراجعة — بألعاب للطلاب. بيسأل على اسم الطالب في الأول.",
+    "version": null,
+    "updated": "2026-12-03",
+    "kind": "SITE",
+    "letter": "ت",
+    "tone": "teal",
+    "file": null,
+    "url": "https://abdospot.github.io/teaching/",
+    "ready": false,
+    "size": null
+  },
+  {
+    "id": "academy-site",
+    "sec": "sites",
+    "name": "موقع الأكاديمية",
+    "latin": "Arabic Shadows Academy",
+    "desc": "موقع متابعة الطلاب والحصص والتقارير. التصميم الجديد على نسخة تجريبية لسه ما نزلش.",
+    "version": null,
+    "updated": "2026-11-29",
+    "kind": "SITE",
+    "letter": "أ",
+    "tone": "gold",
+    "file": null,
+    "url": "https://abdospot.github.io/",
+    "ready": false,
+    "size": null
+  },
+  {
+    "id": "tracker-web",
+    "sec": "sites",
+    "name": "عبعاطي Med · ويب",
+    "latin": "abdullah-tracker.web.app",
+    "desc": "نفس التراكر يفتح من المتصفح على أي جهاز، والتقدم بيتزامن على حسابك.",
+    "version": null,
+    "updated": "2026-12-22",
+    "kind": "SITE",
+    "letter": "ع",
+    "tone": "ink",
+    "file": null,
+    "url": "https://abdullah-tracker.web.app",
+    "ready": false,
+    "size": null
+  },
+  {
+    "id": "peds-web",
+    "sec": "sites",
+    "name": "الأطفال والإنفكشز · ويب",
+    "latin": "Pediatrics + Infectious",
+    "desc": "نسخة المتصفح من تطبيق الأطفال والإنفكشز، بنفس الأسئلة والشرح.",
+    "version": null,
+    "updated": "2026-12-22",
+    "kind": "SITE",
+    "letter": "ط",
+    "tone": "teal",
+    "file": null,
+    "url": "https://abdullah-tracker.web.app/peds-infectious/",
+    "ready": false,
+    "size": null
+  }
+];
+
+</script>
+<script>
+(function () {
+  "use strict";
+
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const params = new URLSearchParams(location.search);
+  const DEMO = params.get("demo") === "1";
+
+  const KIND_LABEL = { APK: "تطبيق أندرويد", SITE: "موقع", PDF: "ملف PDF" };
+  const AR_MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+
+  function fmtDate(iso) {
+    if (!iso) return "—";
+    const [y, m, d] = iso.split("-").map(Number);
+    return `${d} ${AR_MONTHS[m - 1]} ${y}`;
+  }
+  function fmtSize(bytes) {
+    if (!bytes) return null;
+    if (bytes >= 1048576) return (bytes / 1048576).toFixed(1).replace(/\.0$/, "") + " ميجا";
+    return Math.max(1, Math.round(bytes / 1024)) + " كيلو";
+  }
+  function norm(s) {
+    return (s || "")
+      .toString()
+      .toLowerCase()
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+      .replace(/[أإآٱ]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ة/g, "ه")
+      .replace(/[^\w\u0621-\u064A0-9\s.+-]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  const hasFile = (it) => !!(it.file && (it.ready === true || DEMO));
+  function dlName(it) {
+    const base = it.file.split("/").pop();
+    const dot = base.lastIndexOf(".");
+    const ext = dot > -1 ? base.slice(dot) : "";
+    const stem = dot > -1 ? base.slice(0, dot) : base;
+    return it.version ? `${stem}-${it.version}${ext}` : base;
+  }
+  const BASE = location.protocol === "file:" ? (typeof SITE_URL === "string" ? SITE_URL : location.href.split("#")[0])
+                                              : location.origin + location.pathname;
+  const itemUrl = (it) => BASE.replace(/[^/]*$/, "") + "#" + it.id;
+
+  const GLYPH = {
+    SITE: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.6 12h16.8M12 3.5c2.3 2.4 3.4 5.3 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.3-3.4-8.5S9.7 5.9 12 3.5Z"/></svg>',
+    PDF: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h6.5L19 9v11.5H7z"/><path d="M13.2 3.7V9H19"/><path d="M9.6 15.2h6"/><path d="M9.6 17.6h4"/></svg>'
+  };
+
+  function tile(it) {
+    const inner = GLYPH[it.kind] || `<span class="l">${it.letter || ""}</span>`;
+    return `<div class="tile t-${it.tone || "ink"}">${inner}</div>`;
+  }
+
+  function primary(it) {
+    if (it.kind === "SITE") {
+      return `<a class="btn" href="${it.url}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8.5 8.5"/><path d="M18.5 14v5.5H4.5V5.5H10"/></svg>
+        افتح الموقع</a>`;
+    }
+    if (hasFile(it)) {
+      return `<a class="btn" href="${it.file}" download="${dlName(it)}">
+        <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M4.5 20h15"/></svg>
+        تحميل</a>`;
+    }
+    if (it.url) {
+      return `<a class="btn ghost" href="${it.url}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8.5 8.5"/><path d="M18.5 14v5.5H4.5V5.5H10"/></svg>
+        النسخة الويب</a>`;
+    }
+    return `<span class="btn" aria-disabled="true" title="الملف لسه مش مرفوع">تحميل</span>`;
+  }
+
+  function metaChips(it) {
+    const out = [];
+    if (it.version) out.push(`<span class="chip k">نسخة ${it.version}</span>`);
+    if (it.updated) out.push(`<span class="chip">${fmtDate(it.updated)}</span>`);
+    const sz = fmtSize(it.size);
+    if (sz) out.push(`<span class="chip">${sz}</span>`);
+    if (it.kind !== "SITE" && !hasFile(it)) out.push(`<span class="chip soon">الملف لسه مش مرفوع</span>`);
+    return out.join("");
+  }
+
+  function card(it) {
+    return `<article class="card" data-id="${it.id}" tabindex="0" role="link" aria-label="${it.name}">
+      <div class="card-top">
+        ${tile(it)}
+        <div class="ct-txt">
+          <h3>${it.name}</h3>
+          ${it.latin ? `<span class="latin">${it.latin}</span>` : ""}
+        </div>
+      </div>
+      <p>${it.desc}</p>
+      <div class="meta">${metaChips(it)}</div>
+      <div class="card-foot">
+        <span class="kind">${KIND_LABEL[it.kind]}</span>
+        ${primary(it)}
+      </div>
+    </article>`;
+  }
+
+  function render(filter) {
+    const q = norm(filter);
+    const wrap = $("#sections");
+    let shown = 0;
+    let html = "";
+
+    SECTIONS.forEach((sec) => {
+      const items = ITEMS.filter((it) => it.sec === sec.id).filter((it) => {
+        if (!q) return true;
+        return norm([it.name, it.latin, it.desc, it.version, KIND_LABEL[it.kind]].join(" ")).includes(q);
+      });
+      if (!items.length) return;
+      shown += items.length;
+      html += `<section class="sec sec-${sec.id}">
+        <div class="sec-head">
+          <h2>${sec.title}</h2>
+          <span class="n">${items.length} · ${sec.note}</span>
+          <span class="rule"></span>
+        </div>
+        <div class="grid">${items.map(card).join("")}</div>
+      </section>`;
+    });
+
+    wrap.innerHTML = html;
+    $("#empty").hidden = shown > 0;
+    return shown;
+  }
+
+  function counts() {
+    const c = SECTIONS.map((s) => {
+      const n = ITEMS.filter((i) => i.sec === s.id).length;
+      if (!n) return "";
+      return `<span class="pill"><span class="d"></span><b>${n}</b> ${s.title}</span>`;
+    }).join("");
+    $("#counts").innerHTML = c;
+  }
+
+  function openSheet(it) {
+    const link = itemUrl(it);
+    $("#sheetBody").innerHTML = `
+      <div class="sheet-head">
+        ${tile(it)}
+        <div class="ct-txt">
+          <h3 id="sheetTitle">${it.name}</h3>
+          <span class="latin">${it.latin || ""}</span>
+        </div>
+      </div>
+      <p>${it.desc}</p>
+      <dl class="kv">
+        <dt>النوع</dt><dd>${KIND_LABEL[it.kind]}</dd>
+        ${it.version ? `<dt>النسخة</dt><dd>${it.version}</dd>` : ""}
+        <dt>آخر تحديث</dt><dd>${fmtDate(it.updated)}</dd>
+        <dt>الحجم</dt><dd>${fmtSize(it.size) || "—"}</dd>
+      </dl>
+      <div class="linkbox">
+        <code dir="ltr">${link}</code>
+        <button class="btn ghost" type="button" data-copy="${link}">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 6.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h.5"/></svg>
+          نسخ</button>
+      </div>
+      <div class="row">${primary(it)}${it.url && it.kind !== "SITE" ? `<a class="btn ghost" href="${it.url}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8.5 8.5"/><path d="M18.5 14v5.5H4.5V5.5H10"/></svg>
+        النسخة الويب</a>` : ""}</div>`;
+    $("#sheet").hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeSheet() {
+    $("#sheet").hidden = true;
+    document.body.style.overflow = "";
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  }
+
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => (t.hidden = true), 1800);
+  }
+
+  async function copy(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast("اللينك اتنسخ");
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); toast("اللينك اتنسخ"); }
+      catch (e2) { toast("مقدرتش أنسخ، اللينك مكتوب فوق"); }
+      ta.remove();
+    }
+  }
+
+  /* ---------- theme ---------- */
+  const THEME_KEY = "hub-theme";
+  function applyTheme(v) {
+    if (v) document.documentElement.setAttribute("data-theme", v);
+    else document.documentElement.removeAttribute("data-theme");
+  }
+  const forced = params.get("theme");
+  const saved = forced || localStorage.getItem(THEME_KEY);
+  if (saved) applyTheme(saved);
+  $("#theme").addEventListener("click", () => {
+    const isDark = document.documentElement.getAttribute("data-theme")
+      ? document.documentElement.getAttribute("data-theme") === "dark"
+      : matchMedia("(prefers-color-scheme: dark)").matches;
+    const next = isDark ? "light" : "dark";
+    applyTheme(next);
+    localStorage.setItem(THEME_KEY, next);
+  });
+
+  /* ---------- search ---------- */
+  const q = $("#q");
+  const clear = $("#clear");
+  function onSearch() {
+    clear.hidden = !q.value;
+    render(q.value);
+  }
+  q.addEventListener("input", onSearch);
+  clear.addEventListener("click", () => { q.value = ""; onSearch(); q.focus(); });
+
+  /* ---------- sheet + links ---------- */
+  document.addEventListener("click", (e) => {
+    const cp = e.target.closest("[data-copy]");
+    if (cp) { e.preventDefault(); copy(cp.getAttribute("data-copy")); return; }
+    if (e.target.closest("[data-close]")) { e.preventDefault(); closeSheet(); return; }
+    const c = e.target.closest(".card");
+    if (c) {
+      if (e.target.closest("a.btn, .btn")) return;
+      e.preventDefault();
+      const it = ITEMS.find((x) => x.id === c.dataset.id);
+      if (it) { history.replaceState(null, "", "#" + it.id); openSheet(it); }
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeSheet();
+    const c = e.target.closest && e.target.closest(".card");
+    if (c && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      const it = ITEMS.find((x) => x.id === c.dataset.id);
+      if (it) openSheet(it);
+    }
+  });
+  addEventListener("hashchange", () => {
+    const id = location.hash.replace("#", "");
+    const it = ITEMS.find((x) => x.id === id);
+    if (it) openSheet(it);
+  });
+
+  /* ---------- boot ---------- */
+  counts();
+  $("#built").textContent = fmtDate(BUILT);
+  const initialQ = params.get("q") || "";
+  if (initialQ) { q.value = initialQ; clear.hidden = false; }
+  render(initialQ);
+  const deep = params.get("item") || location.hash.replace("#", "");
+  if (deep) {
+    const it = ITEMS.find((x) => x.id === deep);
+    if (it) openSheet(it);
+  }
+})();
+
+</script>
+</body>
+</html>

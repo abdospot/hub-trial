@@ -369,6 +369,29 @@ b,strong{font-weight:700}
 }
 .icon-sm.armed{width:auto;min-width:44px;padding:0 8px;background:#A9503E;color:#fff;border-color:transparent;font-size:11px;font-family:var(--f)}
 
+/* ---------- جدول أدوية الفرد ---------- */
+.fam-table{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.ft-head,.ft-row{display:grid;grid-template-columns:minmax(0,1fr) 52px 48px 44px 60px;gap:5px;align-items:center;padding:9px 9px}
+.ft-head{background:var(--paper-2);border-bottom:1px solid var(--line);
+  font-size:10.5px;color:var(--mut);font-weight:600;letter-spacing:.1px}
+.ft-row{border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.ft-row:last-child{border-bottom:0}
+.ft-row.on{background:color-mix(in srgb,var(--teal-soft) 60%,var(--card))}
+.ft-row.flash{animation:flash 1.4s ease}
+.ft-name{display:flex;align-items:center;gap:4px;min-width:0}
+.ft-name b{font-size:12px;font-weight:600;line-height:1.35;overflow-wrap:break-word;word-break:normal;hyphens:none;min-width:0}
+.ft-row.on .ft-name b{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--teal) 60%,transparent);text-decoration-thickness:1.5px}
+.ft-edit{flex:0 0 auto;width:18px;height:18px;border:0;background:transparent;color:var(--mut);display:grid;place-items:center;padding:0}
+.ft-edit svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ft-form,.ft-conc,.ft-qty{font-size:10.5px;color:var(--ink-2);font-family:var(--fl);line-height:1.35;overflow-wrap:break-word;word-break:normal}
+.ft-form{font-size:10px;color:var(--mut)}
+.ft-buy{display:flex;align-items:center;justify-content:flex-end;gap:4px}
+.ft-del{width:20px;height:20px;border:0;background:transparent;color:#A9503E;display:grid;place-items:center;padding:0;font-size:10.5px;font-family:var(--f)}
+.ft-del svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ft-del.armed{width:auto;min-width:40px;height:22px;padding:0 5px;border-radius:7px;background:#A9503E;color:#fff}
+.fam-table .drug-tick{width:22px;height:22px;border-radius:6px;font-size:12px}
+.fam-table .drug-form{margin:8px 10px}
+
 </style>
 </head>
 <body>
@@ -769,15 +792,18 @@ const ITEMS = [
 
   function drugRow(d, x) {
     const on = bought(d, state.month, x.id);
-    const bits = [x.conc, x.qty, x.form].filter(Boolean).map(esc).join(" · ");
     if (state.editing === x.id) return drugForm(`data-fam="save-edit" data-id="${esc(x.id)}"`, x);
-    return `<div class="drug-row${on ? " on" : ""}${state.flash === x.id ? " flash" : ""}" data-drug="${esc(x.id)}">
-      <button class="drug-tick" type="button" data-fam="tick" data-id="${esc(x.id)}" aria-pressed="${on}" aria-label="تم الشراء">✓</button>
-      <div class="dr-txt"><b>${esc(x.name)}</b><span>${bits || "—"}</span></div>
-      <div class="dr-actions">
-        <button class="icon-sm" type="button" data-fam="edit" data-id="${esc(x.id)}" aria-label="تعديل">${ICON.pencil}</button>
-        <button class="icon-sm danger${state.confirmDel === x.id ? " armed" : ""}" type="button" data-fam="del" data-id="${esc(x.id)}" aria-label="حذف">${state.confirmDel === x.id ? "تأكيد" : ICON.trash}</button>
-      </div>
+    return `<div class="ft-row${on ? " on" : ""}${state.flash === x.id ? " flash" : ""}" data-drug="${esc(x.id)}">
+      <span class="ft-name"><b>${esc(x.name)}</b>
+        <button class="ft-edit" type="button" data-fam="edit" data-id="${esc(x.id)}" aria-label="تعديل">${ICON.pencil}</button>
+      </span>
+      <span class="ft-form">${esc(x.form) || "—"}</span>
+      <span class="ft-conc">${esc(x.conc) || "—"}</span>
+      <span class="ft-qty">${esc(x.qty) || "—"}</span>
+      <span class="ft-buy">
+        <button class="ft-del${state.confirmDel === x.id ? " armed" : ""}" type="button" data-fam="del" data-id="${esc(x.id)}" aria-label="حذف">${state.confirmDel === x.id ? "تأكيد" : ICON.trash}</button>
+        <button class="drug-tick" type="button" data-fam="tick" data-id="${esc(x.id)}" aria-pressed="${on}" aria-label="تم الشراء">✓</button>
+      </span>
     </div>`;
   }
 
@@ -787,7 +813,7 @@ const ITEMS = [
     if (!m) return sectionPage(sec);
     const s = mStats(d, state.month, m);
     const rows = m.drugs.length
-      ? m.drugs.map((x) => drugRow(d, x)).join("")
+      ? `<div class="ft-head"><span>اسم الدواء</span><span>الشكل</span><span>التركيز</span><span>الكمية</span><span>الشراء</span></div>` + m.drugs.map((x) => drugRow(d, x)).join("")
       : `<div class="empty small"><div class="empty-ico">${ICON.pill}</div><b>مفيش أدوية لسه</b><span>زوّد أول دواء بالزرار اللي فوق.</span></div>`;
     return `<div class="page-head">
         <a class="back" href="#/family" data-fam="back" aria-label="رجوع">
@@ -800,7 +826,7 @@ const ITEMS = [
         <button class="btn" type="button" data-fam="add">${ICON.plus} إضافة دواء</button>
       </div>
       ${state.adding ? drugForm('data-fam="save-new"', {}) : ""}
-      <div class="fam-rows">${rows}</div>
+      <div class="fam-table">${rows}</div>
       <p class="fam-note">قائمة للتنظيم فقط، مش بديل عن إرشادات الطبيب.</p>`;
   }
 

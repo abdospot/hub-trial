@@ -665,6 +665,7 @@ const ITEMS = [
       if (!Array.isArray(d.members)) d.members = [];
       d.members.forEach((m) => { if (!Array.isArray(m.drugs)) m.drugs = []; });
       if (!Array.isArray(d.tomb)) d.tomb = [];
+      if (!d.tun || typeof d.tun !== "object") d.tun = {};
       if (!d.month) d.month = monthKey();
       if (!d.renamed) {
         let ch = false;
@@ -719,6 +720,12 @@ const ITEMS = [
     const ticks = {};
     const months = Array.from(new Set(Object.keys(remote.ticks || {}).concat(Object.keys(local.ticks || {}))));
     months.forEach((mo) => { ticks[mo] = Object.assign({}, (remote.ticks || {})[mo] || {}, (local.ticks || {})[mo] || {}); });
+    const tun = Object.assign({}, remote.tun || {}, local.tun || {});
+    Object.keys(tun).forEach((mo) => {
+      if (!ticks[mo]) return;
+      Object.keys(tun[mo] || {}).forEach((id) => { delete ticks[mo][id]; });
+    });
+    out.tun = tun;
     out.ticks = ticks;
     return out;
   }
@@ -1033,7 +1040,10 @@ const ITEMS = [
   function tick(id) {
     const d = data();
     d.ticks[state.month] = d.ticks[state.month] || {};
-    if (d.ticks[state.month][id]) delete d.ticks[state.month][id]; else d.ticks[state.month][id] = 1;
+    d.tun = d.tun || {};
+    d.tun[state.month] = d.tun[state.month] || {};
+    if (d.ticks[state.month][id]) { delete d.ticks[state.month][id]; d.tun[state.month][id] = 1; }
+    else { d.ticks[state.month][id] = 1; delete d.tun[state.month][id]; }
     save(d);
     repaint(true);
   }

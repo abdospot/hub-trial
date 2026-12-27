@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F6F2EA">
+<meta name="theme-color" content="#F6F2EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1B1E" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Aref">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Aref · كل اللي عملته</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23122A2E'/%3E%3Ctext x='32' y='44' font-size='34' font-family='serif' font-weight='700' fill='%23D8B465' text-anchor='middle'%3E%D8%B9%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -440,6 +447,14 @@ b,strong{font-weight:700}
 .copy-btn:active{transform:scale(.97)}
 @media (max-width:360px){.copy-btn{font-size:11px;padding:7px 9px}}
 
+/* ---------- أيقونات التطبيقات ---------- */
+.tile.has-img{padding:0;overflow:hidden;background:var(--card)}
+.tile.has-img img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+
+/* ---------- تثبيت التطبيق ---------- */
+.install-btn{background:color-mix(in srgb,var(--gold) 16%,var(--card));border-color:color-mix(in srgb,var(--gold) 42%,var(--line));color:var(--ink)}
+.install-btn svg{stroke:currentColor}
+
 </style>
 </head>
 <body>
@@ -453,6 +468,9 @@ b,strong{font-weight:700}
         <i>كل اللي عملته، في مكان واحد</i>
       </span>
     </div>
+    <button id="install" class="icon-btn install-btn" type="button" aria-label="تثبيت التطبيق" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10"/><path d="m8 10.5 4 4 4-4"/><path d="M5 19.5h14"/></svg>
+    </button>
     <button id="theme" class="icon-btn" type="button" aria-label="تبديل المظهر">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6l1.4 1.4m10 10 1.4 1.4m0-12.8-1.4 1.4m-10 10L5.6 18.4"/><circle cx="12" cy="12" r="4.2"/></svg>
     </button>
@@ -484,7 +502,7 @@ b,strong{font-weight:700}
 <script>
 /* ملف مبني آليًا — عدّل items.json وشغّل build.py */
 
-const BUILT = "2026-12-23";
+const BUILT = "2026-12-25";
 
 const SITE_URL = "https://abdospot.github.io/hub/";
 
@@ -526,6 +544,7 @@ const ITEMS = [
     "tone": "ink",
     "file": "files/abaati-med.apk",
     "url": "https://abdullah-tracker.web.app",
+    "icon": "icon-abaati-med.png",
     "ready": true,
     "size": 25069037
   },
@@ -542,6 +561,7 @@ const ITEMS = [
     "tone": "gold",
     "file": "files/academy.apk",
     "url": null,
+    "icon": "icon-academy.png",
     "ready": true,
     "size": 669430
   },
@@ -558,6 +578,7 @@ const ITEMS = [
     "tone": "gold",
     "file": "files/flousy.apk",
     "url": null,
+    "icon": "icon-flousy.png",
     "ready": true,
     "size": 152420
   },
@@ -574,6 +595,7 @@ const ITEMS = [
     "tone": "teal",
     "file": null,
     "url": "https://abdospot.github.io/teaching/",
+    "icon": null,
     "ready": false,
     "size": null
   },
@@ -590,6 +612,7 @@ const ITEMS = [
     "tone": "gold",
     "file": null,
     "url": "https://abdospot.github.io/",
+    "icon": "icon-academy-site.png",
     "ready": false,
     "size": null
   },
@@ -606,6 +629,7 @@ const ITEMS = [
     "tone": "ink",
     "file": null,
     "url": "https://abdullah-tracker.web.app",
+    "icon": "icon-tracker-web.png",
     "ready": false,
     "size": null
   },
@@ -622,6 +646,58 @@ const ITEMS = [
     "tone": "teal",
     "file": null,
     "url": "https://abdullah-tracker.web.app/peds-infectious/",
+    "icon": "icon-peds-web.svg",
+    "ready": false,
+    "size": null
+  },
+  {
+    "id": "my-data",
+    "sec": "sites",
+    "name": "My Data",
+    "latin": "بياناتي",
+    "desc": "لينكات وملاحظات وملفات في مكان واحد",
+    "version": null,
+    "updated": "2026-12-25",
+    "kind": "SITE",
+    "letter": "د",
+    "tone": "clay",
+    "file": null,
+    "url": "https://my-data-efb3e.web.app/",
+    "icon": "icon-my-data.png",
+    "ready": false,
+    "size": null
+  },
+  {
+    "id": "my-data-app",
+    "sec": "apps",
+    "name": "My Data",
+    "latin": "بياناتي",
+    "desc": "تراكر حياتك: نوم، مذاكرة، عادات، مهام، فلوس، حصص، أدوية، ووقت الشاشة — بقفل بصمة وعربي وإنجليزي وحساب يفتح من أي جهاز.",
+    "version": "1.0.9",
+    "updated": "2026-12-27",
+    "kind": "APK",
+    "letter": "د",
+    "tone": "clay",
+    "icon": "icon-my-data.png",
+    "file": "files/my-data-1.0.9.apk",
+    "url": "https://my-data-efb3e.web.app/",
+    "ready": true,
+    "size": 5205603
+  },
+  {
+    "id": "chess-ai-coach",
+    "sec": "sites",
+    "name": "Chess AI Coach",
+    "latin": "شطرنج",
+    "desc": "شطرنج مع مدرب ذكاء اصطناعي، بتدخل بحساب جوجل.",
+    "version": null,
+    "updated": "2026-12-25",
+    "kind": "SITE",
+    "letter": "ش",
+    "tone": "gold",
+    "icon": "icon-chess.svg",
+    "file": null,
+    "url": "https://chess-ai-coach-c850b.web.app/",
     "ready": false,
     "size": null
   }
@@ -1370,6 +1446,9 @@ const ITEMS = [
   };
 
   function tile(it) {
+    if (it.icon) {
+      return `<div class="tile t-${it.tone || "ink"} has-img"><img src="${attr(it.icon)}" alt="" loading="lazy" decoding="async"></div>`;
+    }
     const inner = GLYPH[it.kind] || `<span class="l">${it.letter || ""}</span>`;
     return `<div class="tile t-${it.tone || "ink"}">${inner}</div>`;
   }
@@ -1701,6 +1780,41 @@ const ITEMS = [
       if (it) openSheet(it, true);
     }
   });
+
+  /* ---------------- installable app (PWA) ---------------- */
+  if ("serviceWorker" in navigator) {
+    addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    });
+  }
+
+  const installBtn = $("#install");
+  let installPrompt = null;
+  addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    installPrompt = e;
+    if (installBtn) installBtn.hidden = false;
+  });
+  addEventListener("appinstalled", () => {
+    installPrompt = null;
+    if (installBtn) installBtn.hidden = true;
+    toast("اتثبت على الجهاز");
+  });
+  const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (installBtn) {
+    if (standalone()) installBtn.hidden = true;
+    installBtn.addEventListener("click", async () => {
+      if (installPrompt) {
+        installPrompt.prompt();
+        try { await installPrompt.userChoice; } catch (e) {}
+        installPrompt = null;
+        installBtn.hidden = true;
+        return;
+      }
+      const iOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      toast(iOS ? "من زرار المشاركة اختار «إضافة إلى الشاشة الرئيسية»" : "من قايمة المتصفح اختار «تثبيت التطبيق»");
+    });
+  }
 
   addEventListener("popstate", () => { pushedForSheet = false; view(); });
 
